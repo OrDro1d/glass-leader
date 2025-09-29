@@ -185,7 +185,10 @@ export const generateProfiles = (
   }
 
   // Правая стойка по кромке последней основной панели
-  if (showProfiles.right) {
+  if (
+    showProfiles.right &&
+    allElements[lastMainIndex].type !== ElementTypes.DOOR
+  ) {
     const el = allElements[lastMainIndex];
     const p = positions[lastMainIndex];
     if (p) {
@@ -216,7 +219,7 @@ export const generateProfiles = (
  * @param userElements - Пользовательские элементы, добавляемые вручную пользователем.
  * @param autoFillerAngles - Углы заполнителей.
  * @returns Массив заполнителей.
- * */
+ */
 export const generateFillers = (
   userElements: ShowerElement[],
   autoFillerAngles: AutoFillerAngles,
@@ -345,9 +348,11 @@ export const generateCornerMounts = (
   if (elL && pL) addForEdge(elL, pL, -1);
 
   // Правая кромка последней панели
-  const elR = allElements[lastIndex];
-  const pR = positions[lastIndex];
-  if (elR && pR) addForEdge(elR, pR, +1);
+  if (allElements[lastIndex].type !== ElementTypes.DOOR) {
+    const elR = allElements[lastIndex];
+    const pR = positions[lastIndex];
+    if (elR && pR) addForEdge(elR, pR, +1);
+  }
 
   return generated;
 };
