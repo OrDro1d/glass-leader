@@ -1,11 +1,13 @@
-import type { ProjectPanelProps } from "@/types";
+import type { ProfileElement, ProjectPanelProps } from "@/types";
 import { ElementTypes } from "@/constants/elementTypes.ts";
 import { ProfileTogglesSection } from "@components/panelSections/ProfileTogglesSection.tsx";
 import { MainElementsSection } from "@components/panelSections/MainElementsSection.tsx";
 import { AutoFillersSection } from "@components/panelSections/AutoFillersSection.tsx";
 import { AddNewElementSection } from "@components/panelSections/NewElementSection.tsx";
 import { ProfilesSection } from "@components/panelSections/ProfilesSection.tsx";
-import { SelectedElementSettingsSection } from "@components/panelSections/SelectedElementSettingsSection.tsx";
+import {
+  SelectedElementSettingsSection
+} from "@components/panelSections/SelectedElementSettingsSection.tsx";
 
 export const ProjectPanel = ({
   allElements,
@@ -70,7 +72,7 @@ export const ProjectPanel = ({
       {/* Активные профили */}
       {profileElements.length > 0 && (
         <ProfilesSection
-          profileElements={profileElements}
+          profileElements={profileElements as ProfileElement[]}
           selectedElementId={selectedElementId}
           setSelectedElementId={setSelectedElementId}
         ></ProfilesSection>

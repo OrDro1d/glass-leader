@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import type { ShowerElement } from "@/types";
+import type { ProfileElement } from "@/types";
 
 export const ProfilesSection = ({
   profileElements,
@@ -7,7 +7,7 @@ export const ProfilesSection = ({
   setSelectedElementId,
   className,
 }: {
-  profileElements: ShowerElement[];
+  profileElements: ProfileElement[];
   selectedElementId: number;
   setSelectedElementId: Dispatch<SetStateAction<number>>;
   className?: string;

@@ -1,10 +1,10 @@
-import type { ShowerElement } from "@/types";
+import type { ProfileElement } from "@/types";
 
 export const ProfileSettings = ({
   selectedElement,
   className,
 }: {
-  selectedElement: ShowerElement;
+  selectedElement: ProfileElement;
   className?: string;
 }) => {
   return (

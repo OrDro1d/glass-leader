@@ -1,4 +1,4 @@
-import type { ShowerElement } from "@/types/ShowerElement.type.ts";
+import type { ShowerElement } from "@/types/elements/ShowerElement.type.ts";
 
 export type ShowerElementProps = {
   element: ShowerElement;

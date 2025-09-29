@@ -1,4 +1,4 @@
-import type { ShowerElementProps } from "@/types";
+import type { ProfileElement, ShowerElementProps } from "@/types";
 import { ElementTypes } from "@/constants/elementTypes.ts";
 import { Glass } from "@components/showerElements/Glass.tsx";
 import { Door } from "@components/showerElements/Door.tsx";
@@ -20,7 +20,6 @@ export const ElementSelector = ({
     onSelect,
     selected,
   };
-
   switch (element.type) {
     case ElementTypes.GLASS:
       return <Glass {...commonProps} />;
@@ -29,7 +28,13 @@ export const ElementSelector = ({
     case ElementTypes.FILLER:
       return <Filler {...commonProps} />;
     case ElementTypes.PROFILE:
-      return <Profile {...commonProps} side={element.side!} />;
+      return (
+        <Profile
+          {...commonProps}
+          element={element as ProfileElement}
+          side={(element as ProfileElement).side!}
+        />
+      );
     default:
       return <Filler {...commonProps} />;
   }

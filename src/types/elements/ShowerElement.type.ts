@@ -1,5 +1,6 @@
 import type { ElementTypeKeys } from "@/types/ElementTypeKeys.type.ts";
 
+// Основной тип элементов душевой
 export type ShowerElement = {
   id: number;
   type: ElementTypeKeys;
@@ -7,6 +8,4 @@ export type ShowerElement = {
   height: number;
   depth: number;
   angle: number;
-  position?: [number, number, number];
-  side?: "top" | "bottom" | "left" | "right"; // Для профилей
 };
