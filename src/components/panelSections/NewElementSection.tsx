@@ -1,10 +1,12 @@
 import { ElementTypes } from "@/constants/elementTypes.ts";
-import type { ElementTypeKeys } from "@/types";
+import type { ElementTypeKeys, ShowerElement } from "@/types";
 
 export const AddNewElementSection = ({
+  lastElement,
   addElement,
   className,
 }: {
+  lastElement: ShowerElement;
   addElement: (type: ElementTypeKeys) => void;
   className?: string;
 }) => {
@@ -21,10 +23,17 @@ export const AddNewElementSection = ({
         </button>
         <button
           onClick={() => addElement(ElementTypes.DOOR)}
-          className="w-full bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 transition-colors"
+          className={`${
+            lastElement.type === ElementTypes.DOOR
+              ? "bg-gray-300 hover:bg-gray-300"
+              : "bg-green-500  hover:bg-green-600"
+          } w-full  text-white px-4 py-2 rounded transition-colors`}
           type="button"
+          disabled={lastElement.type === ElementTypes.DOOR}
         >
-          + Дверь
+          {lastElement.type === ElementTypes.DOOR
+            ? "Нельзя ставить две двери подряд"
+            : "+ Дверь"}
         </button>
       </div>
       <div className="text-xs text-gray-500 mt-2 bg-gray-50 p-2 rounded">

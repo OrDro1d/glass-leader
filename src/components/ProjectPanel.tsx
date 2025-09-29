@@ -44,7 +44,10 @@ export const ProjectPanel = ({
       <h2 className="text-xl font-bold mb-4">Конструктор душевой</h2>
 
       {/* Секция добавления новых элементов */}
-      <AddNewElementSection addElement={addElement}></AddNewElementSection>
+      <AddNewElementSection
+        lastElement={allElements[allElements.length - 1]}
+        addElement={addElement}
+      ></AddNewElementSection>
 
       {/* Секция профилей крепления */}
       <ProfileTogglesSection

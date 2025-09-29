@@ -265,20 +265,19 @@ export const generateCornerMounts = (
   let mountId = 100000;
   if (!positions.length || !allElements.length) return generated;
 
-  // Индексы крайних панелей
   const firstIndex = 0;
   const lastIndex = allElements.length - 1;
 
-  // Локальные оси из yaw (радианы)
-  const xAxis = (yaw: number) => [Math.cos(yaw), 0, -Math.sin(yaw)] as const; // вправо
-  const zAxis = (yaw: number) => [Math.sin(yaw), 0, Math.cos(yaw)] as const; // вперёд (нормаль стекла)
+  const xAxis = (yaw: number) => [Math.cos(yaw), 0, -Math.sin(yaw)] as const; // right
+  const zAxis = (yaw: number) => [Math.sin(yaw), 0, Math.cos(yaw)] as const; // forward (glass normal)
 
-  // Два уровня по высоте
   const yOffsets = (elHeight: number) => {
     const margin = Math.min(elHeight * 0.1, 0.2);
     const y = elHeight / 2 - (CornerMountDefaults.height / 2 + margin);
     return [y, -y] as const;
   };
+
+  const EPS = 0.001; // 1 мм на сцену масштаба в метрах (подберите под свои единицы)
 
   const addForEdge = (
     el: ShowerElement,
@@ -289,7 +288,6 @@ export const generateCornerMounts = (
     const right = xAxis(yaw);
     const fwd = zAxis(yaw);
 
-    // Центр кромки панели (левая/правая по локальному X)
     const edgeCenter = [
       p.position[0] + right[0] * edgeSign * (el.width / 2),
       p.position[1],
@@ -298,43 +296,42 @@ export const generateCornerMounts = (
 
     const [yTop, yBot] = yOffsets(el.height);
 
-    // Смещение вдоль нормали стекла так, чтобы внешняя грань крепления совпадала с гранью стекла
-    const zOffFlush = Math.max(el.depth / 2 - CornerMountDefaults.depth / 2, 0);
+    // Смещение наружу «на стекле»: центр крепления оказывается вне стекла
+    const zOffOnGlass = el.depth / 2 + CornerMountDefaults.depth / 2 + EPS;
 
-    // Пара «щёчек» на заданной высоте, заподлицо по X и Z
     const pushPairAt = (yLocal: number) => {
-      // Внутрь от кромки по локальному X на половину ширины крепления (flush по торцу)
+      // Уводим внутрь от торца на половину ширины крепления, чтобы не торчало за торец
       const baseInward = [
         edgeCenter[0] - right[0] * edgeSign * (CornerMountDefaults.width / 2),
         edgeCenter[1] + yLocal,
         edgeCenter[2] - right[2] * edgeSign * (CornerMountDefaults.width / 2),
       ] as const;
 
-      // Две половинки по обе стороны стекла, но их внешние грани совпадают с плоскостями стекла
+      // Половинки по разные стороны стекла, каждая — снаружи от плоскости стекла
       const front = [
-        baseInward[0] + fwd[0] * zOffFlush,
+        baseInward[0] + fwd[0] * zOffOnGlass,
         baseInward[1],
-        baseInward[2] + fwd[2] * zOffFlush,
+        baseInward[2] + fwd[2] * zOffOnGlass,
       ] as const;
 
       const back = [
-        baseInward[0] - fwd[0] * zOffFlush,
+        baseInward[0] - fwd[0] * zOffOnGlass,
         baseInward[1],
-        baseInward[2] - fwd[2] * zOffFlush,
+        baseInward[2] - fwd[2] * zOffOnGlass,
       ] as const;
 
       generated.push({
         ...CornerMountDefaults,
         id: mountId++,
         position: front as unknown as [number, number, number],
-        rotation: yaw, // radians
+        rotation: yaw,
       });
 
       generated.push({
         ...CornerMountDefaults,
         id: mountId++,
         position: back as unknown as [number, number, number],
-        rotation: yaw, // radians
+        rotation: yaw,
       });
     };
 
@@ -347,7 +344,7 @@ export const generateCornerMounts = (
   const pL = positions[firstIndex];
   if (elL && pL) addForEdge(elL, pL, -1);
 
-  // Правая кромка последней панели
+  // Правая кромка последней панели (не ставим на дверь)
   if (allElements[lastIndex].type !== ElementTypes.DOOR) {
     const elR = allElements[lastIndex];
     const pR = positions[lastIndex];
