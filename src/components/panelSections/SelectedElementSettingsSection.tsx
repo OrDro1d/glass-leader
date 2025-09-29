@@ -1,10 +1,10 @@
 import { ElementTypes } from "@/constants/elementTypes.ts";
-import type { ShowerElement } from "@/types";
-import { GlassSettings } from "@components/panelSections/settingSections/GlassSettings.tsx";
-import { DoorSettings } from "@components/panelSections/settingSections/DoorSettings.tsx";
-import { ProfileSettings } from "@components/panelSections/settingSections/ProfileSettings.tsx";
-import { SizesSettings } from "@components/panelSections/settingSections/SizesSettings.tsx";
-import { FillerAngleSettings } from "@components/panelSections/settingSections/FillerAngleSettings.tsx";
+import type { ProfileElement, ShowerElement } from "@/types";
+import { GlassSettings } from "@components/panelSections/settingsSections/GlassSettings.tsx";
+import { DoorSettings } from "@components/panelSections/settingsSections/DoorSettings.tsx";
+import { ProfileSettings } from "@components/panelSections/settingsSections/ProfileSettings.tsx";
+import { SizesSettings } from "@components/panelSections/settingsSections/SizesSettings.tsx";
+import { FillerAngleSettings } from "@components/panelSections/settingsSections/FillerAngleSettings.tsx";
 
 export const SelectedElementSettingsSection = ({
   selectedElement,
@@ -52,7 +52,9 @@ export const SelectedElementSettingsSection = ({
 
       {/* Настройки для профиля */}
       {selectedElement.type === ElementTypes.PROFILE && (
-        <ProfileSettings selectedElement={selectedElement}></ProfileSettings>
+        <ProfileSettings
+          selectedElement={selectedElement as ProfileElement}
+        ></ProfileSettings>
       )}
 
       {/* Размеры элемента (только для основных элементов) */}

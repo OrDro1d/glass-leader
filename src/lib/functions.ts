@@ -1,8 +1,13 @@
-import type { ElementPosition, ElementTypeKeys, ShowerElement } from "@/types";
+import type { AutoFillerAngles, ElementPosition, ElementTypeKeys, ShowerElement } from "@/types";
 import * as THREE from "three";
-import { ProfileDefaults } from "@/constants/elementDefaults.ts";
-import { ElementTypes } from "@/constants/elementTypes.ts";
+import {
+  CornerMountDefaults,
+  FillerDefaults,
+  ProfileDefaults
+} from "@/constants/elementDefaults.ts";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
+import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
+import { ElementTypes } from "@/constants/elementTypes";
 
 /**
  * Определяет является ли элемент душевой редактируемым элементом (дверью либо стеклом).
@@ -86,6 +91,8 @@ export const calculatePositions = (
  * @param [showProfiles.top] - Установлен ли левый профиль или нет.
  * @param [showProfiles.right] - Установлен ли левый профиль или нет.
  * @param [showProfiles.bottom ] - Установлен ли левый профиль или нет.
+ * @param showCornerMount - Флаг о наличии угловых креплений. В случае их наличия профили не
+ * устанавливаются.
  * @returns Массив координат для каждого элемента душевой.
  * */
 export const generateProfiles = (
@@ -97,6 +104,7 @@ export const generateProfiles = (
     right: boolean;
     bottom: boolean;
   },
+  showCornerMount: boolean,
 ) => {
   const generated: ProfileElement[] = [];
   let profileId = 50000;
@@ -151,6 +159,8 @@ export const generateProfiles = (
     }
   });
 
+  // В случае наличия угловых креплений профили не устанавливаются
+  if (showCornerMount) return generated;
   // Левая стойка по кромке первой основной панели
   if (showProfiles.left) {
     const el = allElements[firstMainIndex];
@@ -196,6 +206,148 @@ export const generateProfiles = (
       });
     }
   }
+
+  return generated;
+};
+
+/**
+ * Автоматически генерирует заполнитель между элементами душевой.
+ *
+ * @param userElements - Пользовательские элементы, добавляемые вручную пользователем.
+ * @param autoFillerAngles - Углы заполнителей.
+ * @returns Массив заполнителей.
+ * */
+export const generateFillers = (
+  userElements: ShowerElement[],
+  autoFillerAngles: AutoFillerAngles,
+) => {
+  const result: ShowerElement[] = [];
+  let autoFillerId = 10000;
+
+  userElements.forEach((element, index) => {
+    result.push(element);
+
+    // Добавляем filler только между элементами (не после последнего)
+    if (isMain(element.type) && index < userElements.length - 1) {
+      const nextElement = userElements[index + 1];
+      if (isMain(nextElement.type)) {
+        const fillerId = autoFillerId++;
+        result.push({
+          ...FillerDefaults,
+          id: fillerId,
+          type: ElementTypes.FILLER,
+          angle: autoFillerAngles[fillerId] || 0,
+        });
+      }
+    }
+  });
+  return result;
+};
+
+export const generateCornerMounts = (
+  allElements: ShowerElement[],
+  positions: ElementPosition[],
+  showCornerMount: boolean,
+  showProfiles: {
+    left: boolean;
+    top: boolean;
+    right: boolean;
+    bottom: boolean;
+  },
+): CornerMountElement[] => {
+  const generated: CornerMountElement[] = [];
+  if (showProfiles.left || showProfiles.right || !showCornerMount)
+    return generated;
+
+  let mountId = 100000;
+  if (!positions.length || !allElements.length) return generated;
+
+  // Индексы крайних панелей
+  const firstIndex = 0;
+  const lastIndex = allElements.length - 1;
+
+  // Локальные оси из yaw (радианы)
+  const xAxis = (yaw: number) => [Math.cos(yaw), 0, -Math.sin(yaw)] as const; // вправо
+  const zAxis = (yaw: number) => [Math.sin(yaw), 0, Math.cos(yaw)] as const; // вперёд (нормаль стекла)
+
+  // Два уровня по высоте
+  const yOffsets = (elHeight: number) => {
+    const margin = Math.min(elHeight * 0.1, 0.2);
+    const y = elHeight / 2 - (CornerMountDefaults.height / 2 + margin);
+    return [y, -y] as const;
+  };
+
+  const addForEdge = (
+    el: ShowerElement,
+    p: ElementPosition,
+    edgeSign: 1 | -1,
+  ) => {
+    const yaw = p.rotation[1];
+    const right = xAxis(yaw);
+    const fwd = zAxis(yaw);
+
+    // Центр кромки панели (левая/правая по локальному X)
+    const edgeCenter = [
+      p.position[0] + right[0] * edgeSign * (el.width / 2),
+      p.position[1],
+      p.position[2] + right[2] * edgeSign * (el.width / 2),
+    ] as const;
+
+    const [yTop, yBot] = yOffsets(el.height);
+
+    // Смещение вдоль нормали стекла так, чтобы внешняя грань крепления совпадала с гранью стекла
+    const zOffFlush = Math.max(el.depth / 2 - CornerMountDefaults.depth / 2, 0);
+
+    // Пара «щёчек» на заданной высоте, заподлицо по X и Z
+    const pushPairAt = (yLocal: number) => {
+      // Внутрь от кромки по локальному X на половину ширины крепления (flush по торцу)
+      const baseInward = [
+        edgeCenter[0] - right[0] * edgeSign * (CornerMountDefaults.width / 2),
+        edgeCenter[1] + yLocal,
+        edgeCenter[2] - right[2] * edgeSign * (CornerMountDefaults.width / 2),
+      ] as const;
+
+      // Две половинки по обе стороны стекла, но их внешние грани совпадают с плоскостями стекла
+      const front = [
+        baseInward[0] + fwd[0] * zOffFlush,
+        baseInward[1],
+        baseInward[2] + fwd[2] * zOffFlush,
+      ] as const;
+
+      const back = [
+        baseInward[0] - fwd[0] * zOffFlush,
+        baseInward[1],
+        baseInward[2] - fwd[2] * zOffFlush,
+      ] as const;
+
+      generated.push({
+        ...CornerMountDefaults,
+        id: mountId++,
+        position: front as unknown as [number, number, number],
+        rotation: yaw, // radians
+      });
+
+      generated.push({
+        ...CornerMountDefaults,
+        id: mountId++,
+        position: back as unknown as [number, number, number],
+        rotation: yaw, // radians
+      });
+    };
+
+    pushPairAt(yTop);
+    pushPairAt(yBot);
+  };
+
+  // Левая кромка первой панели
+  const elL = allElements[firstIndex];
+  const pL = positions[firstIndex];
+  if (elL && pL) addForEdge(elL, pL, -1);
+
+  // Правая кромка последней панели
+  const elR = allElements[lastIndex];
+  const pR = positions[lastIndex];
+  if (elR && pR) addForEdge(elR, pR, +1);
 
   return generated;
 };

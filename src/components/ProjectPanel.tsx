@@ -5,9 +5,8 @@ import { MainElementsSection } from "@components/panelSections/MainElementsSecti
 import { AutoFillersSection } from "@components/panelSections/AutoFillersSection.tsx";
 import { AddNewElementSection } from "@components/panelSections/NewElementSection.tsx";
 import { ProfilesSection } from "@components/panelSections/ProfilesSection.tsx";
-import {
-  SelectedElementSettingsSection
-} from "@components/panelSections/SelectedElementSettingsSection.tsx";
+import { SelectedElementSettingsSection } from "@components/panelSections/SelectedElementSettingsSection.tsx";
+import { CornerMountsSection } from "@components/panelSections/CornerMountSection.tsx";
 
 export const ProjectPanel = ({
   allElements,
@@ -21,7 +20,9 @@ export const ProjectPanel = ({
   updateElementSize,
   updateElementAngle,
   showProfiles,
+  showCornerMounts,
   toggleProfile,
+  toggleCornerMounts,
   openNaNoor,
   className,
 }: ProjectPanelProps & { className?: string }) => {
@@ -51,6 +52,12 @@ export const ProjectPanel = ({
         showProfiles={showProfiles}
         toggleProfile={toggleProfile}
       ></ProfileTogglesSection>
+
+      {/* Угловые крепления */}
+      <CornerMountsSection
+        showCornerMounts={showCornerMounts}
+        toggleCornerMount={toggleCornerMounts}
+      ></CornerMountsSection>
 
       {/* Основные элементы */}
       <MainElementsSection

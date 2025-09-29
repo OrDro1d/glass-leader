@@ -3,4 +3,5 @@ export const ElementTypes = {
   DOOR: "door",
   FILLER: "filler",
   PROFILE: "profile",
+  CORNER_MOUNT: "cornerMount",
 };

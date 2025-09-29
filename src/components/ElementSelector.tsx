@@ -4,6 +4,7 @@ import { Glass } from "@components/showerElements/Glass.tsx";
 import { Door } from "@components/showerElements/Door.tsx";
 import { Filler } from "@components/showerElements/Filler.tsx";
 import { Profile } from "@components/showerElements/Profile.tsx";
+import { CornerMount } from "@components/showerElements/CornerMount.tsx";
 
 // Компонент элемента душевой
 export const ElementSelector = ({
@@ -35,6 +36,8 @@ export const ElementSelector = ({
           side={(element as ProfileElement).side!}
         />
       );
+    case ElementTypes.CORNER_MOUNT:
+      return <CornerMount {...commonProps}></CornerMount>;
     default:
       return <Filler {...commonProps} />;
   }

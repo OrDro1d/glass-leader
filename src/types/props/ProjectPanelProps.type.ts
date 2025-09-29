@@ -23,5 +23,7 @@ export type ProjectPanelProps = {
     left: boolean;
     right: boolean;
   };
+  showCornerMounts: boolean;
   toggleProfile: (side: "top" | "bottom" | "left" | "right") => void;
+  toggleCornerMounts: () => void;
 };

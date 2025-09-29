@@ -1,6 +1,7 @@
 import { ElementTypes } from "@/constants/elementTypes.ts";
 import type { ShowerElement } from "@/types";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
+import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
 
 export const DoorDefaults: ShowerElement = {
   id: 1,
@@ -26,6 +27,17 @@ export const FillerDefaults: ShowerElement = {
   height: 1.9,
   depth: 0.025,
   angle: 0,
+};
+
+export const CornerMountDefaults: CornerMountElement = {
+  id: 0,
+  type: ElementTypes.CORNER_MOUNT,
+  width: 0.06, // габарит крепления по X
+  height: 0.1, // габарит по Y
+  depth: 0.02, // толщина половинки на одну сторону стекла по Z
+  angle: 0,
+  position: [0, 0, 0],
+  rotation: 0, // yaw (number)
 };
 
 export const ProfileDefaults: Record<string, ProfileElement> = {

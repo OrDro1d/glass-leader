@@ -4,16 +4,19 @@ import type { ElementPosition, ShowerElement } from "@/types";
 import type { Dispatch, SetStateAction } from "react";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
 import { OrbitControls } from "@react-three/drei";
+import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
 
 export const ShowerCanvas = ({
   allElements,
   profiles,
+  cornerMounts,
   selectedElementId,
   setSelectedElementId,
   positions,
 }: {
   allElements: ShowerElement[];
   profiles: ProfileElement[];
+  cornerMounts: CornerMountElement[];
   selectedElementId: number;
   setSelectedElementId: Dispatch<SetStateAction<number>>;
   positions: ElementPosition[];
@@ -36,6 +39,7 @@ export const ShowerCanvas = ({
           selected={selectedElementId === element.id}
         />
       ))}
+
       {/* Отображаем профили */}
       {profiles.map((profile) => (
         <ElementSelector
@@ -46,6 +50,18 @@ export const ShowerCanvas = ({
           onSelect={setSelectedElementId}
           selected={selectedElementId === profile.id}
         />
+      ))}
+
+      {/* Отображаем угловые крепления */}
+      {cornerMounts.map((cornerMount) => (
+        <ElementSelector
+          key={cornerMount.id}
+          element={cornerMount}
+          position={cornerMount.position || [0, 0, 0]}
+          rotation={[0, cornerMount.rotation || 0, 0]} // преобразуем number в [x, y, z]
+          onSelect={setSelectedElementId}
+          selected={selectedElementId === cornerMount.id}
+        ></ElementSelector>
       ))}
 
       <gridHelper args={[6, 6, "#333", "#999"]}></gridHelper>

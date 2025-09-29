@@ -1,18 +1,22 @@
 import { ProjectPanel } from "@components/ProjectPanel.tsx";
 import { ElementTypes } from "@/constants/elementTypes.ts";
-import type { AutoFillerAngles, ElementTypeKeys, ShowerElement } from "@/types";
-import {
-  DoorDefaults,
-  FillerDefaults,
-  GlassDefaults,
-} from "@/constants/elementDefaults.ts";
+import type {
+  AutoFillerAngles,
+  ElementPosition,
+  ElementTypeKeys,
+  ProfileElement,
+  ShowerElement,
+} from "@/types";
+import { DoorDefaults, GlassDefaults } from "@/constants/elementDefaults.ts";
 import {
   calculatePositions,
+  generateCornerMounts,
+  generateFillers,
   generateProfiles,
-  isMain,
 } from "@/lib/functions.ts";
 import { useMemo, useState } from "react";
 import { ShowerCanvas } from "@components/ShowerCanvas.tsx";
+import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
 
 export const ShowerBuilder = () => {
   const [userElements, setUserElements] = useState<ShowerElement[]>([
@@ -30,52 +34,39 @@ export const ShowerBuilder = () => {
     right: false,
   });
 
+  const [showCornerMounts, setShowCornerMounts] = useState<boolean>(true);
+
   // Состояние для хранения углов автоматических filler'ов
   const [autoFillerAngles, setAutoFillerAngles] = useState<AutoFillerAngles>(
     {},
   );
 
   // Автоматические наполнители с учетом сохраненных углов
-  const allElements = useMemo((): ShowerElement[] => {
-    const result: ShowerElement[] = [];
-    let autoFillerId = 10000;
-
-    userElements.forEach((element, index) => {
-      result.push(element);
-
-      // Добавляем filler только между элементами (не после последнего)
-      if (isMain(element.type) && index < userElements.length - 1) {
-        const nextElement = userElements[index + 1];
-        if (isMain(nextElement.type)) {
-          const fillerId = autoFillerId++;
-          result.push({
-            ...FillerDefaults,
-            id: fillerId,
-            type: ElementTypes.FILLER,
-            angle: autoFillerAngles[fillerId] || 0,
-          });
-        }
-      }
-    });
-
-    return result;
-  }, [userElements, autoFillerAngles]);
+  const allElements: ShowerElement[] = useMemo(
+    () => generateFillers(userElements, autoFillerAngles),
+    [userElements, autoFillerAngles],
+  );
   // Определение позиций элементов душевой
-  const positions = useMemo(
+  const positions: ElementPosition[] = useMemo(
     () => calculatePositions(allElements, showProfiles),
     [allElements, showProfiles],
   );
   // Генерация профилей (переписанная)
-  const profiles = useMemo(
-    () => generateProfiles(allElements, positions, showProfiles),
-    [allElements, positions, showProfiles],
+  const profiles: ProfileElement[] = useMemo(
+    () =>
+      generateProfiles(allElements, positions, showProfiles, showCornerMounts),
+    [allElements, positions, showProfiles, showCornerMounts],
   );
-
-  // Объединяем основные элементы и профили
-  const allElementsWithProfiles = useMemo((): ShowerElement[] => {
-    return [...allElements, ...profiles];
-  }, [allElements, profiles]);
-
+  const cornerMounts: CornerMountElement[] = useMemo(
+    () =>
+      generateCornerMounts(
+        allElements,
+        positions,
+        showCornerMounts,
+        showProfiles,
+      ),
+    [allElements, positions, showCornerMounts, showProfiles],
+  );
   const addElement = (type: ElementTypeKeys): void => {
     const newElement: ShowerElement =
       type === ElementTypes.DOOR
@@ -175,13 +166,23 @@ export const ShowerBuilder = () => {
     );
   };
 
-  // Функции управления профилями
+  // Функция управления профилями
   const toggleProfile = (side: "top" | "bottom" | "left" | "right"): void => {
     setShowProfiles((prev) => ({
       ...prev,
       [side]: !prev[side],
     }));
   };
+
+  // Функция управления угловыми креплениями
+  const toggleCornerMount = (): void => {
+    setShowCornerMounts((prev) => !prev);
+  };
+
+  // Объединяем основные элементы и профили
+  const allElementsWithProfiles = useMemo((): ShowerElement[] => {
+    return [...allElements, ...profiles];
+  }, [allElements, profiles]);
 
   // Определение выбранного элемента
   const selectedElement = allElementsWithProfiles.find(
@@ -193,6 +194,7 @@ export const ShowerBuilder = () => {
       <ShowerCanvas
         allElements={allElements}
         profiles={profiles}
+        cornerMounts={cornerMounts}
         positions={positions}
         selectedElementId={selectedElementId}
         setSelectedElementId={setSelectedElementId}
@@ -200,6 +202,7 @@ export const ShowerBuilder = () => {
       <ProjectPanel
         allElements={allElementsWithProfiles}
         showProfiles={showProfiles}
+        showCornerMounts={showCornerMounts}
         updateElementAngle={updateElementAngle}
         updateElementSize={updateElementSize}
         selectedElementId={selectedElementId}
@@ -210,6 +213,7 @@ export const ShowerBuilder = () => {
         selectedElement={selectedElement}
         addElement={addElement}
         toggleProfile={toggleProfile}
+        toggleCornerMounts={toggleCornerMount}
         openNaNoor={openNaNoor}
       />
     </>
