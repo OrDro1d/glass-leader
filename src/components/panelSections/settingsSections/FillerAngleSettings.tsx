@@ -12,11 +12,10 @@ export const FillerAngleSettings = ({
 }) => {
   return (
     <div className={`mt-4 space-y-3 ${className}`}>
-      <div>
-        <label className="block text-sm font-medium mb-1">
-          Угол поворота стены (градусы)
-        </label>
+      <label className="block text-sm font-medium mb-1 ">
+        Угол поворота стены (градусы)
         <input
+          name="filler-angle"
           type="number"
           min="0"
           max="180"
@@ -27,7 +26,7 @@ export const FillerAngleSettings = ({
           }
           className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-orange-500"
         />
-      </div>
+      </label>
 
       <div className="space-y-2">
         <div className="text-xs text-blue-600 bg-blue-50 p-2 rounded">

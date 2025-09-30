@@ -16,9 +16,10 @@ export const SizesSettings = ({
 }) => {
   return (
     <div className={`space-y-3 mt-4 ${className}`}>
-      <div>
-        <label className="block text-sm font-medium mb-1">Ширина (м)</label>
+      <label className="block text-sm font-medium mb-1">
+        Ширина (м)
         <input
+          name="width"
           type="number"
           min="0.1"
           max="5"
@@ -29,10 +30,12 @@ export const SizesSettings = ({
           }
           className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
         />
-      </div>
-      <div>
-        <label className="block text-sm font-medium mb-1">Высота (м)</label>
+      </label>
+
+      <label className="block text-sm font-medium mb-1">
+        Высота (м)
         <input
+          name="height"
           type="number"
           min="0.1"
           max="5"
@@ -43,10 +46,11 @@ export const SizesSettings = ({
           }
           className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
         />
-      </div>
-      <div>
-        <label className="block text-sm font-medium mb-1">Толщина (м)</label>
+      </label>
+      <label className="block text-sm font-medium mb-1">
+        Толщина (м)
         <input
+          name="depth"
           type="number"
           min="0.01"
           max="1"
@@ -57,7 +61,7 @@ export const SizesSettings = ({
           }
           className="w-full border rounded px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500"
         />
-      </div>
+      </label>
     </div>
   );
 };

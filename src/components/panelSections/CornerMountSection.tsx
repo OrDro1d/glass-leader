@@ -18,6 +18,7 @@ export const CornerMountsSection: React.FC<CornerMountsSectionProps> = ({
 
       <label className="flex items-center gap-3 select-none cursor-pointer">
         <input
+          name="show-corner-mounts"
           type="checkbox"
           className="h-5 w-5 accent-blue-600"
           checked={showCornerMounts}
