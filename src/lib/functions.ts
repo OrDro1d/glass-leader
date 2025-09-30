@@ -173,10 +173,15 @@ export const generateProfiles = (
       generated.push({
         ...ProfileDefaults.LEFT,
         id: profileId++,
-        height: el.height,
+        height:
+          el.height +
+          (showProfiles.top ? ProfileDefaults.TOP.height : 0) +
+          (showProfiles.bottom ? ProfileDefaults.BOTTOM.height : 0),
         position: [
           p.position[0] - right[0] * offset,
-          p.position[1],
+          p.position[1] +
+            (showProfiles.top ? ProfileDefaults.TOP.height / 2 : 0) -
+            (showProfiles.bottom ? ProfileDefaults.BOTTOM.height / 2 : 0),
           p.position[2] - right[2] * offset,
         ],
         rotation: yaw, // number, не массив
@@ -199,10 +204,15 @@ export const generateProfiles = (
       generated.push({
         ...ProfileDefaults.RIGHT,
         id: profileId++,
-        height: el.height,
+        height:
+          el.height +
+          (showProfiles.top ? ProfileDefaults.TOP.height : 0) +
+          (showProfiles.bottom ? ProfileDefaults.BOTTOM.height : 0),
         position: [
           p.position[0] + right[0] * offset,
-          p.position[1],
+          p.position[1] +
+            (showProfiles.top ? ProfileDefaults.TOP.height / 2 : 0) -
+            (showProfiles.bottom ? ProfileDefaults.BOTTOM.height / 2 : 0),
           p.position[2] + right[2] * offset,
         ],
         rotation: yaw, // number, не массив
