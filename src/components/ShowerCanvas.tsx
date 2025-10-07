@@ -3,12 +3,15 @@ import { Canvas } from "@react-three/fiber";
 import type { ElementPosition, ShowerElement } from "@/types";
 import type { Dispatch, SetStateAction } from "react";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
-import { OrbitControls } from "@react-three/drei";
+import { Environment, OrbitControls } from "@react-three/drei";
 import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
+import type { RodElement } from "@/types/elements/RodElement.type.ts";
+import { Rod } from "@components/showerElements/Rod.tsx";
 
 export const ShowerCanvas = ({
   allElements,
   profiles,
+  rods,
   cornerMounts,
   selectedElementId,
   setSelectedElementId,
@@ -16,6 +19,7 @@ export const ShowerCanvas = ({
 }: {
   allElements: ShowerElement[];
   profiles: ProfileElement[];
+  rods: RodElement[];
   cornerMounts: CornerMountElement[];
   selectedElementId: number;
   setSelectedElementId: Dispatch<SetStateAction<number>>;
@@ -23,11 +27,22 @@ export const ShowerCanvas = ({
 }) => {
   return (
     <Canvas
-      camera={{ position: [4, 4, 6], fov: 60 }}
       className="flex-1 h-full w-full"
+      camera={{ position: [5, 5, 5], fov: 50 }}
+      shadows="soft"
     >
-      <ambientLight args={["white", 1]} />
-
+      // Базовое освещение сцены
+      <ambientLight intensity={0.4} color="#ffffff" />
+      // Основной свет сверху
+      <directionalLight
+        position={[3, 8, 3]}
+        intensity={1.2}
+        castShadow={false}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+      />
+      // Заполняющий свет с другой стороны
+      <Environment preset="apartment" environmentIntensity={0.2}></Environment>
       {/* Отображаем основные элементы */}
       {allElements.map((element, index) => (
         <ElementSelector
@@ -39,7 +54,6 @@ export const ShowerCanvas = ({
           selected={selectedElementId === element.id}
         />
       ))}
-
       {/* Отображаем профили */}
       {profiles.map((profile) => (
         <ElementSelector
@@ -51,7 +65,9 @@ export const ShowerCanvas = ({
           selected={selectedElementId === profile.id}
         />
       ))}
-
+      {rods.map((rod) => (
+        <Rod key={`rod-${rod.id}`} element={rod} />
+      ))}
       {/* Отображаем угловые крепления */}
       {cornerMounts.map((cornerMount) => (
         <ElementSelector
@@ -63,9 +79,7 @@ export const ShowerCanvas = ({
           selected={selectedElementId === cornerMount.id}
         ></ElementSelector>
       ))}
-
       <gridHelper args={[6, 6, "#333", "#999"]}></gridHelper>
-
       <OrbitControls />
     </Canvas>
   );

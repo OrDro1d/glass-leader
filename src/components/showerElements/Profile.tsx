@@ -3,6 +3,7 @@ import { Box } from "@react-three/drei";
 import { useRef } from "react";
 import type { ProfileElementProps } from "@/types";
 import { Mesh } from "three";
+import { MetalDefaults } from "@/constants/materialDefaults.ts";
 
 export const Profile = ({
   element,
@@ -13,11 +14,11 @@ export const Profile = ({
 }: ProfileElementProps) => {
   const meshRef = useRef<Mesh>(null!);
 
-  const profileMaterial = {
-    color: selected ? "#2CF" : "#FFF",
-    metalness: 0.7,
-    roughness: 0.2,
-  };
+  const metalMaterial = selected
+    ? {
+        ...MetalDefaults.SELECTED,
+      }
+    : { ...MetalDefaults.BASE };
 
   const profileDimensions: [number, number, number] = [
     element.width,
@@ -34,11 +35,7 @@ export const Profile = ({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial
-          color={profileMaterial.color}
-          metalness={profileMaterial.metalness}
-          roughness={profileMaterial.roughness}
-        />
+        <meshPhysicalMaterial {...metalMaterial} />
       </Box>
     </group>
   );

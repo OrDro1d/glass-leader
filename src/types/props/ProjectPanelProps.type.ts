@@ -9,6 +9,7 @@ export type ProjectPanelProps = {
   addElement: (type: ElementTypeKeys) => void;
   removeElement: (elementId: number) => void;
   convertToDoor: (elementId: number) => void;
+  makeItSlide: (elementId: number) => void;
   convertToGlass: (elementId: number) => void;
   updateElementSize: (
     elementId: number,

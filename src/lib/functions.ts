@@ -3,11 +3,13 @@ import * as THREE from "three";
 import {
   CornerMountDefaults,
   FillerDefaults,
-  ProfileDefaults
+  ProfileDefaults,
+  RodDefaults
 } from "@/constants/elementDefaults.ts";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
 import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
 import { ElementTypes } from "@/constants/elementTypes";
+import type { RodElement } from "@/types/elements/RodElement.type.ts";
 
 /**
  * Определяет является ли элемент душевой редактируемым элементом (дверью либо стеклом).
@@ -16,17 +18,16 @@ import { ElementTypes } from "@/constants/elementTypes";
  * @returns Булевое `true` или `false`.
  * */
 export const isMain = (type: ElementTypeKeys) =>
-  type === ElementTypes.GLASS || type === ElementTypes.DOOR;
+  type === ElementTypes.GLASS ||
+  type === ElementTypes.DOOR ||
+  type === ElementTypes.SLIDING_DOOR;
 
 /**
  * Определяет положение всех элементов душевой при каждом рендере с учетом нижнего профиля.
+ * Элементы вращаются вокруг центра филлера при изменении его угла.
  *
  * @param allElements - Элементы душевой.
  * @param showProfiles - Состояние, сигнализирующее о включенных профилях.
- * @param [showProfiles.left] - Установлен ли левый профиль или нет.
- * @param [showProfiles.top] - Установлен ли верхний профиль или нет.
- * @param [showProfiles.right] - Установлен ли правый профиль или нет.
- * @param [showProfiles.bottom ] - Установлен ли нижний профиль или нет.
  * @returns Массив координат для каждого элемента душевой.
  */
 export const calculatePositions = (
@@ -47,32 +48,47 @@ export const calculatePositions = (
   const baseHeight = showProfiles.bottom ? ProfileDefaults.BOTTOM.height : 0;
 
   allElements.forEach((element) => {
-    const elementPosition = currentPosition
+    // Центр текущего элемента
+    const elementCenter = currentPosition
       .clone()
       .add(currentDirection.clone().multiplyScalar(element.width / 2));
 
-    let elementRotation: number;
-    if (element.type === ElementTypes.FILLER) {
-      elementRotation = cumulativeRotation + element.angle * (Math.PI / 180);
-    } else {
-      elementRotation = cumulativeRotation;
-    }
+    // Поворот элемента НЕ зависит от самого себя, только от предыдущих
+    const elementRotation = cumulativeRotation;
 
     positions.push({
       position: [
-        elementPosition.x,
+        elementCenter.x,
         element.height / 2 + baseHeight,
-        elementPosition.z,
+        elementCenter.z,
       ],
       rotation: [0, elementRotation, 0],
     });
 
+    // Перемещаемся к правой кромке текущего элемента
     currentPosition.add(currentDirection.clone().multiplyScalar(element.width));
 
+    // Если это филлер с углом - поворачиваем ВОКРУГ ЦЕНТРА филлера
     if (element.type === ElementTypes.FILLER && element.angle !== 0) {
       const rotationAngle = element.angle * (Math.PI / 180);
+
+      // Центр филлера - точка поворота
+      const pivotPoint = elementCenter.clone();
+
+      // Вектор от центра филлера до текущей позиции (правая кромка филлера)
+      const offsetFromPivot = currentPosition.clone().sub(pivotPoint);
+
+      // Поворачиваем этот вектор
       const rotationMatrix = new THREE.Matrix4().makeRotationY(rotationAngle);
+      offsetFromPivot.applyMatrix4(rotationMatrix);
+
+      // Новая позиция = центр филлера + повернутый вектор
+      currentPosition.copy(pivotPoint).add(offsetFromPivot);
+
+      // Поворачиваем направление
       currentDirection.applyMatrix4(rotationMatrix);
+
+      // Обновляем накопленный угол
       cumulativeRotation += rotationAngle;
     }
   });
@@ -257,6 +273,182 @@ export const generateFillers = (
   return result;
 };
 
+/**
+ * Генерирует направляющие штанги для раздвижных дверей.
+ * Штанга размещается в зазоре между стеклом и дверью, ближе к верху.
+ *
+ * @param allElements - Все элементы душевой (включая филлеры).
+ * @param positions - Позиции всех элементов.
+ * @returns Массив элементов штанг с позициями.
+ */
+export const generateRod = (
+  allElements: ShowerElement[],
+  positions: ElementPosition[],
+): RodElement[] => {
+  const generated: RodElement[] = [];
+  let rodId = 200000;
+
+  if (!positions.length || !allElements.length) return generated;
+
+  // Вспомогательная функция для вычисления локальных осей
+  const xAxis = (yaw: number) => [Math.cos(yaw), 0, -Math.sin(yaw)] as const;
+  const zAxis = (yaw: number) => [Math.sin(yaw), 0, Math.cos(yaw)] as const;
+
+  // Находим все раздвижные двери
+  allElements.forEach((element, doorIndex) => {
+    if (element.type !== ElementTypes.SLIDING_DOOR) return;
+
+    const doorPos = positions[doorIndex];
+    if (!doorPos) return;
+
+    // Начальная точка - от стены (позиция первого элемента, левая кромка)
+    const firstEl = allElements[0];
+    const firstPos = positions[0];
+    if (!firstPos) return;
+
+    const firstYaw = firstPos.rotation[1];
+    const firstRight = xAxis(firstYaw);
+
+    // Стартовая позиция штанги - левая кромка первого элемента
+    let currentPos = [
+      firstPos.position[0] - firstRight[0] * (firstEl.width / 2),
+      firstPos.position[1],
+      firstPos.position[2] - firstRight[2] * (firstEl.width / 2),
+    ] as [number, number, number];
+
+    // Собираем сегменты штанги
+    const segments: Array<{
+      startPos: [number, number, number];
+      endPos: [number, number, number];
+      rotation: number;
+      length: number;
+      elementType: string; // Добавляем тип элемента
+    }> = [];
+
+    // Проходим все элементы ВКЛЮЧАЯ дверь
+    for (let i = 0; i <= doorIndex; i++) {
+      const el = allElements[i];
+      const pos = positions[i];
+      if (!pos) continue;
+
+      const yaw = pos.rotation[1];
+      const right = xAxis(yaw);
+
+      // Конечная позиция сегмента - правая кромка элемента
+      const endPos = [
+        pos.position[0] + right[0] * (el.width / 2),
+        pos.position[1],
+        pos.position[2] + right[2] * (el.width / 2),
+      ] as [number, number, number];
+
+      const segmentLength = Math.sqrt(
+        Math.pow(endPos[0] - currentPos[0], 2) +
+          Math.pow(endPos[2] - currentPos[2], 2),
+      );
+
+      segments.push({
+        startPos: currentPos,
+        endPos: endPos,
+        rotation: yaw,
+        length: segmentLength,
+        elementType: el.type, // Сохраняем тип элемента
+      });
+
+      currentPos = endPos;
+    }
+
+    // Высота штанги - ближе к верху двери
+    const rodY =
+      doorPos.position[1] + element.height / 2 - RodDefaults.offsetFromTop;
+
+    // Размещаем штангу посередине между стеклом и дверью
+    const rodOffsetZ = -RodDefaults.rodGap / 2;
+
+    // Создаем штангу для каждого сегмента
+    segments.forEach((segment, index) => {
+      const segmentCenter = [
+        (segment.startPos[0] + segment.endPos[0]) / 2,
+        rodY,
+        (segment.startPos[2] + segment.endPos[2]) / 2,
+      ] as [number, number, number];
+
+      // Применяем смещение между стеклом и дверью
+      const segmentForward = zAxis(segment.rotation);
+      const rodPosition = [
+        segmentCenter[0] + segmentForward[0] * rodOffsetZ,
+        segmentCenter[1],
+        segmentCenter[2] + segmentForward[2] * rodOffsetZ,
+      ] as [number, number, number];
+
+      // Генерируем кронштейны для этого сегмента
+      const brackets: Array<{
+        position: [number, number, number];
+        rotation: number;
+      }> = [];
+
+      // Генерируем крепления только если:
+      // 1. Это НЕ филлер
+      // 2. Это НЕ последний сегмент (не на самой двери)
+      if (
+        segment.elementType !== ElementTypes.FILLER &&
+        index !== segments.length - 1
+      ) {
+        // Количество кронштейнов зависит от длины сегмента
+        const numBrackets = segment.length > 1.2 ? 3 : 2;
+
+        // Отступ от краев (15% от длины)
+        const edgeMargin = segment.length * 0.15;
+
+        for (let b = 0; b < numBrackets; b++) {
+          // Несколько кронштейнов - с отступом от краев
+          const usableLength = segment.length - 2 * edgeMargin;
+          const t =
+            (edgeMargin + (usableLength / (numBrackets - 1)) * b) /
+            segment.length;
+
+          const bracketLocalPos = [
+            segment.startPos[0] + (segment.endPos[0] - segment.startPos[0]) * t,
+            rodY,
+            segment.startPos[2] + (segment.endPos[2] - segment.startPos[2]) * t,
+          ] as [number, number, number];
+
+          // Применяем смещение между стеклом и дверью
+          const bracketPos = [
+            bracketLocalPos[0] + segmentForward[0] * rodOffsetZ,
+            bracketLocalPos[1],
+            bracketLocalPos[2] + segmentForward[2] * rodOffsetZ,
+          ] as [number, number, number];
+
+          brackets.push({
+            position: bracketPos,
+            rotation: segment.rotation,
+          });
+        }
+      }
+
+      // Штанга генерируется всегда, но с пустым массивом brackets для филлеров
+      generated.push({
+        id: rodId++,
+        type: ElementTypes.ROD,
+        width: segment.length,
+        height: RodDefaults.height,
+        depth: RodDefaults.depth,
+        angle: 0,
+        position: rodPosition,
+        rotation: segment.rotation,
+        bracketWidth: RodDefaults.bracketWidth,
+        bracketHeight: RodDefaults.bracketHeight,
+        bracketDepth: RodDefaults.bracketDepth,
+        offsetFromTop: RodDefaults.offsetFromTop,
+        rodGap: RodDefaults.rodGap,
+        brackets: brackets,
+      });
+    });
+  });
+
+  return generated;
+};
+
 export const generateCornerMounts = (
   allElements: ShowerElement[],
   positions: ElementPosition[],
@@ -355,7 +547,10 @@ export const generateCornerMounts = (
   if (elL && pL) addForEdge(elL, pL, -1);
 
   // Правая кромка последней панели (не ставим на дверь)
-  if (allElements[lastIndex].type !== ElementTypes.DOOR) {
+  if (
+    allElements[lastIndex].type !== ElementTypes.DOOR &&
+    allElements[lastIndex].type !== ElementTypes.SLIDING_DOOR
+  ) {
     const elR = allElements[lastIndex];
     const pR = positions[lastIndex];
     if (elR && pR) addForEdge(elR, pR, +1);

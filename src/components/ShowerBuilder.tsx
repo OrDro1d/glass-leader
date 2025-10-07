@@ -7,16 +7,22 @@ import type {
   ProfileElement,
   ShowerElement,
 } from "@/types";
-import { DoorDefaults, GlassDefaults } from "@/constants/elementDefaults.ts";
+import {
+  DoorDefaults,
+  GlassDefaults,
+  SlidingDoorDefaults,
+} from "@/constants/elementDefaults.ts";
 import {
   calculatePositions,
   generateCornerMounts,
   generateFillers,
   generateProfiles,
+  generateRod,
 } from "@/lib/functions.ts";
 import { useMemo, useState } from "react";
 import { ShowerCanvas } from "@components/ShowerCanvas.tsx";
 import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
+import type { RodElement } from "@/types/elements/RodElement.type.ts";
 
 export const ShowerBuilder = () => {
   const [userElements, setUserElements] = useState<ShowerElement[]>([
@@ -40,7 +46,6 @@ export const ShowerBuilder = () => {
   const [autoFillerAngles, setAutoFillerAngles] = useState<AutoFillerAngles>(
     {},
   );
-
   // Автоматические наполнители с учетом сохраненных углов
   const allElements: ShowerElement[] = useMemo(
     () => generateFillers(userElements, autoFillerAngles),
@@ -57,6 +62,11 @@ export const ShowerBuilder = () => {
       generateProfiles(allElements, positions, showProfiles, showCornerMounts),
     [allElements, positions, showProfiles, showCornerMounts],
   );
+  const rods: RodElement[] = useMemo(
+    () => generateRod(allElements, positions),
+    [allElements, positions],
+  );
+  // Догадаетесь
   const cornerMounts: CornerMountElement[] = useMemo(
     () =>
       generateCornerMounts(
@@ -67,6 +77,7 @@ export const ShowerBuilder = () => {
       ),
     [allElements, positions, showCornerMounts, showProfiles],
   );
+
   const addElement = (type: ElementTypeKeys): void => {
     const newElement: ShowerElement =
       type === ElementTypes.DOOR
@@ -91,6 +102,22 @@ export const ShowerBuilder = () => {
               width: DoorDefaults.width,
               height: DoorDefaults.height,
               depth: DoorDefaults.depth,
+            }
+          : el,
+      ),
+    );
+  };
+
+  const makeItSlide = (elementId: number): void => {
+    setUserElements((prev) =>
+      prev.map((el) =>
+        el.id === elementId
+          ? {
+              ...el,
+              type: ElementTypes.SLIDING_DOOR,
+              width: SlidingDoorDefaults.width,
+              height: SlidingDoorDefaults.height,
+              depth: SlidingDoorDefaults.depth,
             }
           : el,
       ),
@@ -157,7 +184,6 @@ export const ShowerBuilder = () => {
   };
 
   // Упрощенный расчет позиций профилей с корректным смещением к кромке
-
   const openNaNoor = (elementId: number) => {
     setUserElements((prev) =>
       prev.map((el) =>
@@ -194,6 +220,7 @@ export const ShowerBuilder = () => {
       <ShowerCanvas
         allElements={allElements}
         profiles={profiles}
+        rods={rods}
         cornerMounts={cornerMounts}
         positions={positions}
         selectedElementId={selectedElementId}
@@ -201,6 +228,7 @@ export const ShowerBuilder = () => {
       ></ShowerCanvas>
       <ProjectPanel
         allElements={allElementsWithProfiles}
+        selectedElement={selectedElement}
         showProfiles={showProfiles}
         showCornerMounts={showCornerMounts}
         updateElementAngle={updateElementAngle}
@@ -208,9 +236,9 @@ export const ShowerBuilder = () => {
         selectedElementId={selectedElementId}
         setSelectedElementId={setSelectedElementId}
         convertToDoor={convertToDoor}
+        makeItSlide={makeItSlide}
         convertToGlass={convertToGlass}
         removeElement={removeElement}
-        selectedElement={selectedElement}
         addElement={addElement}
         toggleProfile={toggleProfile}
         toggleCornerMounts={toggleCornerMount}

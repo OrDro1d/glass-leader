@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Box } from "@react-three/drei";
 import * as THREE from "three";
 import type { FillerElementProps } from "@/types";
+import { MetalDefaults } from "@/constants/materialDefaults.ts";
 
 export const Filler = ({
   element,
@@ -12,11 +13,11 @@ export const Filler = ({
 }: FillerElementProps) => {
   const meshRef = useRef<THREE.Mesh>(null!);
 
-  const material = {
-    color: selected ? "#2CF" : "#FFF",
-    transparent: false,
-    opacity: 1,
-  };
+  const metalMaterial = selected
+    ? {
+        ...MetalDefaults.SELECTED,
+      }
+    : { ...MetalDefaults.BASE };
 
   return (
     <Box
@@ -26,13 +27,7 @@ export const Filler = ({
       args={[element.width, element.height, element.depth]}
       onClick={() => onSelect(element.id)}
     >
-      <meshStandardMaterial
-        color={material.color}
-        transparent={material.transparent}
-        opacity={material.opacity}
-        metalness={0.5}
-        roughness={0.2}
-      />
+      <meshPhysicalMaterial {...metalMaterial} />
     </Box>
   );
 };

@@ -9,6 +9,7 @@ import { FillerAngleSettings } from "@components/panelSections/settingsSections/
 export const SelectedElementSettingsSection = ({
   selectedElement,
   convertToDoor,
+  makeItSlide,
   openNaNoor,
   convertToGlass,
   updateElementSize,
@@ -17,6 +18,7 @@ export const SelectedElementSettingsSection = ({
 }: {
   selectedElement: ShowerElement;
   convertToDoor: (elementId: number) => void;
+  makeItSlide: (elementId: number) => void;
   convertToGlass: (elementId: number) => void;
   openNaNoor: (elementId: number) => void;
   updateElementSize: (
@@ -45,6 +47,7 @@ export const SelectedElementSettingsSection = ({
       {selectedElement.type === ElementTypes.DOOR && (
         <DoorSettings
           selectedElement={selectedElement}
+          makeItSlide={makeItSlide}
           convertToGlass={convertToGlass}
           openNaNoor={openNaNoor}
         ></DoorSettings>

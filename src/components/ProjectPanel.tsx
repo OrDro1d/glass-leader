@@ -16,6 +16,7 @@ export const ProjectPanel = ({
   addElement,
   removeElement,
   convertToDoor,
+  makeItSlide,
   convertToGlass,
   updateElementSize,
   updateElementAngle,
@@ -89,10 +90,11 @@ export const ProjectPanel = ({
       )}
 
       {/* Настройки выбранного элемента */}
-      {selectedElement && (
+      {selectedElementId && (
         <SelectedElementSettingsSection
-          selectedElement={selectedElement}
+          selectedElement={selectedElement!}
           convertToDoor={convertToDoor}
+          makeItSlide={makeItSlide}
           convertToGlass={convertToGlass}
           openNaNoor={openNaNoor}
           updateElementSize={updateElementSize}

@@ -1,7 +1,17 @@
-import { ElementTypes } from "@/constants/elementTypes.ts";
 import type { ShowerElement } from "@/types";
 import type { ProfileElement } from "@/types/elements/ProfileElement.type.ts";
 import type { CornerMountElement } from "@/types/elements/CornerMountElement.type.ts";
+import { ElementTypes } from "@/constants/elementTypes.ts";
+import type { RodElement } from "@/types/elements/RodElement.type.ts";
+
+export const SlidingDoorDefaults: ShowerElement = {
+  id: 0,
+  type: ElementTypes.SLIDING_DOOR,
+  width: 0.65, // 90 см
+  height: 1.9, // 190 см
+  depth: 0.015, // 8 мм
+  angle: 0,
+};
 
 export const DoorDefaults: ShowerElement = {
   id: 1,
@@ -85,4 +95,22 @@ export const ProfileDefaults: Record<string, ProfileElement> = {
     rotation: 0,
     position: [0, 0, 0],
   },
+};
+
+export const RodDefaults: RodElement = {
+  id: 1,
+  type: ElementTypes.ROD,
+  height: 0.04, // Высота профиля штанги
+  width: 0.65,
+  depth: 0.01, // Глубина профиля штанги
+  angle: 0,
+  position: [0, 0, 0],
+  rotation: 0,
+  bracketWidth: 0.04,
+  bracketHeight: 0.04, // Т.к. крепежи круглые используется только параметр bracketWidth.
+  // Возможно позже удалю
+  bracketDepth: 0.05,
+  offsetFromTop: 0.1, // Отступ от верха двери6
+  rodGap: 0.04,
+  brackets: [{ position: [0, 0, 0], rotation: 0 }],
 };

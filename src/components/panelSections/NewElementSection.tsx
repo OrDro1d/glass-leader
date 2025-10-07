@@ -25,7 +25,7 @@ export const AddNewElementSection = ({
           onClick={() => addElement(ElementTypes.DOOR)}
           className={`${
             lastElement.type === ElementTypes.DOOR
-              ? "bg-gray-300 hover:bg-gray-300"
+              ? "bg-gray-200 hover:bg-gray-200"
               : "bg-green-500  hover:bg-green-600"
           } w-full  text-white px-4 py-2 rounded transition-colors`}
           type="button"

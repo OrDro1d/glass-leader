@@ -2,6 +2,7 @@ import { Box } from "@react-three/drei";
 import { Fragment, useRef } from "react";
 import type { DoorElementProps } from "@/types";
 import * as THREE from "three";
+import { GlassDefaults, MetalDefaults } from "@/constants/materialDefaults.ts";
 
 export const Door = ({
   element,
@@ -15,14 +16,18 @@ export const Door = ({
   // Вычисляем угол поворота двери
   const doorRotation = (element.angle * Math.PI) / 2; // 90 градусов при открытии
 
-  const glassMaterial = {
-    color: selected ? "#2CF" : "#E3F2FD",
-    transparent: true,
-    opacity: 0.4,
-  };
+  const glassMaterial = selected
+    ? {
+        ...GlassDefaults.SELECTED,
+      }
+    : { ...GlassDefaults.BASE };
 
   // Цвет металлических элементов (петли, ручки, пр.)
-  const metalColor = "#FFF";
+  const metalMaterial = selected
+    ? {
+        ...MetalDefaults.SELECTED,
+      }
+    : { ...MetalDefaults.BASE };
 
   // Порожки
   const thresholdWidth = element.width + 0.05;
@@ -84,24 +89,16 @@ export const Door = ({
           <Box
             position={[hingePos.x, hingePos.y, hingePos.z]}
             args={[hingeWidth, hingeHeight, hingeDepth]}
-            castShadow
+            castShadow={false}
           >
-            <meshStandardMaterial
-              color={metalColor}
-              metalness={0.7}
-              roughness={0.2}
-            />
+            <meshPhysicalMaterial {...metalMaterial} />
           </Box>
           <Box
             position={[hingePos.x, hingePos.y, -hingePos.z]}
             args={[hingeWidth, hingeHeight, hingeDepth]}
-            castShadow
+            castShadow={false}
           >
-            <meshStandardMaterial
-              color={metalColor}
-              metalness={0.7}
-              roughness={0.2}
-            />
+            <meshPhysicalMaterial {...metalMaterial} />
           </Box>
         </Fragment>
       ))}
@@ -119,13 +116,9 @@ export const Door = ({
           key={`threshold-${index}`}
           position={[thresholdPos.x, thresholdPos.y, thresholdPos.z]}
           args={[thresholdWidth, thresholdHeight, thresholdDepth]}
-          castShadow
+          castShadow={false}
         >
-          <meshStandardMaterial
-            color={metalColor}
-            metalness={0.5}
-            roughness={0.2}
-          />
+          <meshPhysicalMaterial {...metalMaterial} />
         </Box>
       ))}
 
@@ -139,21 +132,13 @@ export const Door = ({
         <group position={[-hingeX, 0, 0]}>
           {/* Основное стекло двери */}
           <Box
+            castShadow={false}
+            receiveShadow={false}
             ref={meshRef}
             args={[element.width, element.height, element.depth]}
             onClick={() => onSelect(element.id)}
-            castShadow
-            receiveShadow
           >
-            <meshPhysicalMaterial
-              color={glassMaterial.color}
-              transparent={glassMaterial.transparent}
-              opacity={glassMaterial.opacity}
-              transmission={0.2}
-              roughness={0.1}
-              metalness={0}
-              clearcoat={1}
-            />
+            <meshPhysicalMaterial {...glassMaterial} />
           </Box>
 
           {/* Ручки двери */}
@@ -169,13 +154,9 @@ export const Door = ({
               key={`handle-${index}`}
               position={[handlePos.x, handlePos.y, handlePos.z]}
               args={[handleWidth, handleHeight, handleDepth]}
-              castShadow
+              castShadow={false}
             >
-              <meshStandardMaterial
-                color={metalColor}
-                metalness={0.7}
-                roughness={0.2}
-              />
+              <meshPhysicalMaterial {...metalMaterial} />
             </Box>
           ))}
 
@@ -200,13 +181,9 @@ export const Door = ({
                 handleBindingHeight,
                 handleBindingDepth,
               ]}
-              castShadow
+              castShadow={false}
             >
-              <meshStandardMaterial
-                color={metalColor}
-                metalness={0.7}
-                roughness={0.2}
-              />
+              <meshPhysicalMaterial {...metalMaterial} />
             </Box>
           ))}
         </group>
